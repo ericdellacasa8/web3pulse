@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web3Pulse — Web3 Hiring Demand Tracker</title>
+<meta name="description" content="Track Web3 hiring demand across DeFi, DePIN, Security, L1/L2 and more. Real-time insights on roles, salaries, and in-demand skills.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --cyan:#00e5ff;
+  --cyan-dim:#00b8d4;
+  --purple:#b388ff;
+  --purple-dim:#9c64ff;
+  --green:#69f0ae;
+  --amber:#ffd740;
+  --red:#ff5252;
+  --mono:'Space Mono',monospace;
+  --sans:'Inter',system-ui,sans-serif;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --transition:0.35s var(--ease);
+}
+
+[data-theme="dark"]{
+  --bg-0:#06060b;
+  --bg-1:#0c0c14;
+  --bg-2:#11111b;
+  --bg-3:#161622;
+  --bg-hover:#1a1a28;
+  --bg-bar:#1a1a28;
+  --border:#1c1c2e;
+  --border-hover:#2e2e44;
+  --text-1:#eaeaf0;
+  --text-2:#8888a0;
+  --text-3:#555568;
+  --card-shadow:0 2px 8px rgba(0,0,0,.5),0 8px 32px rgba(0,0,0,.35);
+  --overlay:rgba(6,6,11,.88);
+}
+
+[data-theme="light"]{
+  --bg-0:#f5f6f8;
+  --bg-1:#ffffff;
+  --bg-2:#ffffff;
+  --bg-3:#f0f1f4;
+  --bg-hover:#f5f6fa;
+  --bg-bar:#e4e6ec;
+  --border:#dfe1e8;
+  --border-hover:#c8cad4;
+  --text-1:#1a1a2e;
+  --text-2:#5c5c74;
+  --text-3:#8c8ca4;
+  --card-shadow:0 1px 4px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.04);
+  --overlay:rgba(245,246,248,.92);
+  --cyan:#0091a1;
+  --cyan-dim:#007888;
+  --purple:#7c4dff;
+  --purple-dim:#6535e0;
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  background:var(--bg-0);
+  color:var(--text-1);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  transition:background var(--transition),color var(--transition);
+  overflow-x:hidden;
+}
+
+/* Noise overlay for dark mode depth */
+[data-theme="dark"] body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+/* ═══════════════ NAV ═══════════════ */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:var(--overlay);
+  backdrop-filter:blur(20px) saturate(1.2);
+  border-bottom:1px solid var(--border);
+  transition:background var(--transition),border-color var(--transition);
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;font-size:12px;color:#06060b;
+  letter-spacing:-1px;
+}
+.brand-name{font-weight:700;font-size:20px;letter-spacing:-.03em}
+.brand-name span{color:var(--cyan)}
+.nav-r{display:flex;align-items:center;gap:14px}
+.q-badge{
+  font-family:var(--mono);font-size:10px;letter-spacing:.5px;
+  padding:4px 10px;border-radius:20px;
+  background:rgba(0,229,255,.08);color:var(--cyan);
+  border:1px solid rgba(0,229,255,.15);
+}
+/* Toggle switch */
+.toggle-wrap{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.toggle-icon{width:14px;height:14px;fill:var(--text-3);transition:fill var(--transition)}
+.toggle-track{
+  width:44px;height:24px;border-radius:12px;
+  background:var(--bg-bar);border:1px solid var(--border);
+  position:relative;transition:background var(--transition),border-color var(--transition);
+}
+.toggle-track::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--cyan);
+  transition:transform .3s var(--ease),background .3s;
+  box-shadow:0 0 8px rgba(0,229,255,.35);
+}
+[data-theme="light"] .toggle-track::after{
+  transform:translateX(20px);
+  background:var(--purple);
+  box-shadow:0 0 8px rgba(124,77,255,.35);
+}
+
+/* ═══════════════ HERO ═══════════════ */
+.hero{padding:60px 0 40px;text-align:center}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.5px;
+  padding:5px 14px;border-radius:20px;
+  background:rgba(179,136,255,.08);color:var(--purple);
+  border:1px solid rgba(179,136,255,.15);
+  margin-bottom:20px;
+}
+.hero-tag .pulse{
+  width:6px;height:6px;border-radius:50%;background:var(--green);
+  animation:blink 2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{
+  font-size:clamp(30px,5vw,50px);font-weight:800;
+  letter-spacing:-.04em;line-height:1.12;margin-bottom:14px;
+}
+.hero .grad{
+  background:linear-gradient(135deg,var(--cyan) 0%,var(--purple) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero p{
+  font-size:clamp(14px,1.8vw,17px);color:var(--text-2);
+  max-width:580px;margin:0 auto;line-height:1.7;
+}
+
+/* ═══════════════ KPI CARDS ═══════════════ */
+.kpi-row{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:18px;padding:24px 0 48px;
+}
+.kpi{
+  background:var(--bg-2);border:1px solid var(--border);
+  border-radius:16px;padding:26px 28px;
+  transition:all var(--transition);position:relative;overflow:hidden;
+}
+.kpi::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  opacity:0;transition:opacity var(--transition);
+}
+.kpi:nth-child(1)::after{background:var(--cyan)}
+.kpi:nth-child(2)::after{background:var(--purple)}
+.kpi:nth-child(3)::after{background:var(--green)}
+.kpi:hover{border-color:var(--border-hover);box-shadow:var(--card-shadow);transform:translateY(-2px)}
+.kpi:hover::after{opacity:1}
+.kpi-label{font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:8px}
+.kpi-num{
+  font-family:var(--mono);font-size:clamp(30px,4vw,44px);font-weight:700;
+  line-height:1.1;margin-bottom:10px;letter-spacing:-.02em;
+}
+.kpi:nth-child(1) .kpi-num{color:var(--cyan)}
+.kpi:nth-child(2) .kpi-num{color:var(--purple)}
+.kpi:nth-child(3) .kpi-num{color:var(--green)}
+.kpi-delta{
+  font-family:var(--mono);font-size:12px;
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:6px;
+}
+.kpi-delta.up{background:rgba(105,240,174,.08);color:var(--green)}
+.kpi-delta.flat{background:rgba(255,215,64,.08);color:var(--amber)}
+
+/* ═══════════════ SECTIONS ═══════════════ */
+.sec{padding:44px 0}
+.sec-tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--cyan);margin-bottom:6px;
+}
+.sec-title{font-size:24px;font-weight:700;letter-spacing:-.03em;margin-bottom:28px}
+.sec-title em{font-style:normal;color:var(--purple)}
+
+/* ═══════════════ CHART ═══════════════ */
+.chart-box{
+  background:var(--bg-2);border:1px solid var(--border);
+  border-radius:16px;padding:28px 28px 24px;
+  transition:all var(--transition);
+}
+.chart-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:10px}
+.chart-top h3{font-size:17px;font-weight:600}
+.chart-legend{display:flex;gap:18px}
+.chart-legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)}
+.legend-dot{width:8px;height:8px;border-radius:2px}
+
+.bars{display:flex;align-items:flex-end;gap:7px;height:210px;position:relative;padding-top:16px}
+/* faint horizontal gridlines */
+.bars::before{
+  content:'';position:absolute;top:16px;left:0;right:0;bottom:22px;
+  background:repeating-linear-gradient(to bottom,var(--border) 0,var(--border) 1px,transparent 1px,transparent 25%);
+  opacity:.45;pointer-events:none;
+}
+.bar-g{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:1}
+.bar-cols{width:100%;height:175px;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.bar{
+  width:46%;border-radius:4px 4px 1px 1px;
+  min-height:3px;position:relative;cursor:pointer;
+  transition:all .4s var(--ease);
+}
+.bar:hover{filter:brightness(1.25)}
+.bar-a{background:linear-gradient(to top,var(--cyan-dim),var(--cyan))}
+.bar-b{background:linear-gradient(to top,var(--purple-dim),var(--purple));opacity:.55}
+.bar-tip{
+  position:absolute;top:-30px;left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-size:10px;
+  background:var(--bg-1);border:1px solid var(--border);
+  padding:3px 7px;border-radius:5px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+  color:var(--text-1);box-shadow:var(--card-shadow);
+}
+.bar:hover .bar-tip{opacity:1}
+.bar-mo{font-family:var(--mono);font-size:10px;color:var(--text-3);letter-spacing:.3px}
+
+/* ═══════════════ SECTORS ═══════════════ */
+.sector-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.s-card{
+  background:var(--bg-2);border:1px solid var(--border);
+  border-radius:14px;padding:22px;
+  transition:all var(--transition);
+}
+.s-card:hover{border-color:var(--border-hover);box-shadow:var(--card-shadow);transform:translateY(-2px)}
+.s-icon{font-size:26px;margin-bottom:12px;display:block;line-height:1}
+.s-name{font-weight:600;font-size:14px;margin-bottom:3px}
+.s-val{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--cyan);margin-bottom:2px}
+.s-pct{font-family:var(--mono);font-size:11px;color:var(--text-3)}
+.s-track{height:3px;border-radius:3px;background:var(--bg-bar);margin-top:12px;overflow:hidden}
+.s-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .8s var(--ease)}
+
+/* ═══════════════ SKILLS ═══════════════ */
+.sk-list{display:flex;flex-direction:column;gap:10px}
+.sk{
+  background:var(--bg-2);border:1px solid var(--border);
+  border-radius:12px;padding:16px 20px;
+  display:grid;grid-template-columns:28px 1fr 90px 1fr 72px;
+  align-items:center;gap:14px;
+  transition:all var(--transition);
+}
+.sk:hover{border-color:var(--border-hover);box-shadow:var(--card-shadow)}
+.sk-rank{
+  font-family:var(--mono);font-size:11px;color:var(--text-3);
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  border-radius:7px;background:var(--bg-bar);
+}
+.sk-name{font-weight:600;font-size:14px}
+.sk-demand{font-family:var(--mono);font-size:12px;color:var(--text-2);text-align:right}
+.sk-track{height:6px;border-radius:3px;background:var(--bg-bar);overflow:hidden}
+.sk-fill{height:100%;border-radius:3px;transition:width .8s var(--ease);width:0}
+.sk-tag{
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.06em;
+  padding:4px 10px;border-radius:20px;text-align:center;white-space:nowrap;
+}
+.sk-tag.hot{background:rgba(255,82,82,.1);color:var(--red);border:1px solid rgba(255,82,82,.18)}
+.sk-tag.rising{background:rgba(105,240,174,.08);color:var(--green);border:1px solid rgba(105,240,174,.18)}
+.sk-tag.stable{background:rgba(255,215,64,.08);color:var(--amber);border:1px solid rgba(255,215,64,.18)}
+.sk-tag.cooling{background:rgba(136,136,160,.08);color:var(--text-2);border:1px solid rgba(136,136,160,.18)}
+
+/* ═══════════════ TWO-COL ═══════════════ */
+.cols-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{
+  background:var(--bg-2);border:1px solid var(--border);
+  border-radius:16px;padding:26px;
+  transition:all var(--transition);
+}
+.panel-head{font-weight:700;font-size:16px;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.panel-dot{width:6px;height:6px;border-radius:50%}
+
+/* Role items */
+.r-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 0;border-bottom:1px solid var(--border);
+  transition:border-color var(--transition);
+}
+.r-item:last-child{border-bottom:none}
+.r-num{font-family:var(--mono);font-size:11px;color:var(--text-3);width:22px;text-align:center}
+.r-info{flex:1}
+.r-name{font-size:13px;font-weight:600}
+.r-meta{font-size:11px;color:var(--text-3)}
+.r-val{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--cyan)}
+
+/* Company items */
+.c-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 0;border-bottom:1px solid var(--border);
+  transition:border-color var(--transition);
+}
+.c-item:last-child{border-bottom:none}
+.c-logo{
+  width:36px;height:36px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:13px;color:#06060b;flex-shrink:0;
+}
+.c-info{flex:1}
+.c-name{font-size:13px;font-weight:600}
+.c-type{font-size:11px;color:var(--text-3)}
+.c-count{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--purple);white-space:nowrap}
+
+/* ═══════════════ SALARY ═══════════════ */
+.sal-table{
+  background:var(--bg-2);border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;transition:all var(--transition);
+}
+.sal-head{
+  display:grid;grid-template-columns:1.4fr 1fr 90px;
+  padding:13px 24px;border-bottom:1px solid var(--border);
+  font-size:11px;color:var(--text-3);text-transform:uppercase;
+  letter-spacing:.08em;font-weight:600;
+}
+.sal-row{
+  display:grid;grid-template-columns:1.4fr 1fr 90px;
+  padding:15px 24px;border-bottom:1px solid var(--border);
+  align-items:center;gap:12px;
+  transition:background var(--transition);
+}
+.sal-row:last-child{border-bottom:none}
+.sal-row:hover{background:var(--bg-hover)}
+.sal-role{font-weight:600;font-size:13px}
+.sal-bar-wrap{display:flex;flex-direction:column;gap:3px}
+.sal-track{height:7px;border-radius:4px;background:var(--bg-bar);position:relative}
+.sal-fill{
+  position:absolute;height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--purple),var(--cyan));
+  transition:all .8s var(--ease);
+}
+.sal-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--text-3)}
+.sal-med{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--cyan);text-align:right}
+
+/* ═══════════════ CTA ═══════════════ */
+.cta{padding:72px 0;text-align:center;position:relative}
+.cta::before{
+  content:'';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,229,255,.04) 0%,transparent 70%);
+  pointer-events:none;
+}
+.cta-pill{
+  display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.6px;
+  padding:5px 14px;border-radius:20px;
+  background:rgba(179,136,255,.08);color:var(--purple);
+  border:1px solid rgba(179,136,255,.15);
+  margin-bottom:14px;
+}
+.cta h2{
+  font-size:clamp(22px,3.5vw,36px);font-weight:800;
+  letter-spacing:-.03em;margin-bottom:10px;position:relative;
+}
+.cta h2 .grad{
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.cta>p{font-size:15px;color:var(--text-2);max-width:460px;margin:0 auto 28px;position:relative;line-height:1.7}
+.cta-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--sans);font-size:15px;font-weight:700;
+  padding:15px 38px;border-radius:13px;border:none;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  color:#06060b;cursor:pointer;text-decoration:none;
+  transition:all var(--transition);position:relative;
+  box-shadow:0 4px 24px rgba(0,229,255,.2),0 0 48px rgba(0,229,255,.05);
+}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(0,229,255,.3),0 0 64px rgba(0,229,255,.08)}
+.cta-btn:active{transform:translateY(0)}
+.cta-btn svg{width:16px;height:16px}
+.cta-note{font-family:var(--mono);font-size:11px;color:var(--text-3);margin-top:14px;position:relative}
+
+/* ═══════════════ FOOTER ═══════════════ */
+footer{
+  border-top:1px solid var(--border);padding:28px 0;text-align:center;
+  font-size:12px;color:var(--text-3);
+  transition:border-color var(--transition);
+}
+
+/* ═══════════════ ANIMATIONS ═══════════════ */
+.fade{opacity:0;transform:translateY(20px);transition:opacity .55s ease,transform .55s ease}
+.fade.vis{opacity:1;transform:translateY(0)}
+
+/* ═══════════════ SCROLLBAR ═══════════════ */
+::-webkit-scrollbar{width:7px}
+::-webkit-scrollbar-track{background:var(--bg-0)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:7px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
+@media(max-width:860px){
+  .kpi-row{grid-template-columns:1fr}
+  .cols-2{grid-template-columns:1fr}
+  .sk{grid-template-columns:1fr auto;gap:8px;padding:14px 16px}
+  .sk-rank,.sk-track{display:none}
+  .sk-demand{text-align:left}
+  .sal-head,.sal-row{grid-template-columns:1fr;gap:6px}
+  .sal-med{text-align:left}
+}
+@media(max-width:600px){
+  .wrap{padding:0 14px}
+  .sector-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .bars{gap:3px}
+  .hero{padding:40px 0 24px}
+  .sec{padding:32px 0}
+  .kpi{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="wrap nav-inner">
+    <div class="brand">
+      <div class="brand-icon">W3</div>
+      <div class="brand-name">Web3<span>Pulse</span></div>
+    </div>
+    <div class="nav-r">
+      <span class="q-badge">Q1 2026</span>
+      <label class="toggle-wrap" id="themeLabel" aria-label="Toggle light and dark theme">
+        <svg class="toggle-icon" viewBox="0 0 24 24"><path d="M21.75 12.79A9.01 9.01 0 0 1 11.21 2.25a9 9 0 1 0 10.54 10.54z"/></svg>
+        <div class="toggle-track" id="themeToggle" role="switch" tabindex="0" aria-checked="false"></div>
+        <svg class="toggle-icon" viewBox="0 0 24 24"><path d="M12 2a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1zm10-6a1 1 0 0 1-1 1h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1zM5 12a1 1 0 0 1-1 1H3a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1zm14.07-6.36a1 1 0 0 1 0 1.41l-.71.71a1 1 0 1 1-1.41-1.41l.71-.71a1 1 0 0 1 1.41 0zM7.05 17.66a1 1 0 0 1 0 1.41l-.71.71a1 1 0 1 1-1.41-1.41l.71-.71a1 1 0 0 1 1.41 0zm12.02 0 .71.71a1 1 0 1 1-1.41 1.41l-.71-.71a1 1 0 1 1 1.41-1.41zM7.05 6.34l-.71-.71A1 1 0 1 1 7.76 4.22l.7.71A1 1 0 1 1 7.05 6.34zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+      </label>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-tag fade"><span class="pulse"></span>Live Market Data — Feb 2026</div>
+    <h1 class="fade"><span class="grad">Web3 Hiring</span> Demand Tracker</h1>
+    <p class="fade">Real-time intelligence on blockchain hiring trends, in-demand skills, and compensation benchmarks across the decentralized ecosystem.</p>
+  </div>
+</section>
+
+<!-- KPI -->
+<section>
+  <div class="wrap">
+    <div class="kpi-row">
+      <div class="kpi fade">
+        <div class="kpi-label">Open Roles</div>
+        <div class="kpi-num" data-to="3247">0</div>
+        <span class="kpi-delta up">&#9650; 18.2% vs Q4</span>
+      </div>
+      <div class="kpi fade">
+        <div class="kpi-label">Companies Hiring</div>
+        <div class="kpi-num" data-to="486">0</div>
+        <span class="kpi-delta up">&#9650; 12.7% vs Q4</span>
+      </div>
+      <div class="kpi fade">
+        <div class="kpi-label">Avg. Salary</div>
+        <div class="kpi-num" data-to="148" data-pre="$" data-suf="k">$0k</div>
+        <span class="kpi-delta flat">&#9644; +6.4% steady</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHART -->
+<section class="sec">
+  <div class="wrap">
+    <div class="chart-box fade">
+      <div class="chart-top">
+        <div>
+          <div class="sec-tag">Trend</div>
+          <h3>Monthly Job Postings</h3>
+        </div>
+        <div class="chart-legend">
+          <div class="chart-legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>New Listings</div>
+          <div class="chart-legend-item"><div class="legend-dot" style="background:var(--purple);opacity:.55"></div>Filled / Closed</div>
+        </div>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTORS -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-tag">Ecosystem Map</div>
+    <h2 class="sec-title">Sector <em>Breakdown</em></h2>
+    <div class="sector-grid" id="sectors"></div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-tag">Talent Demand</div>
+    <h2 class="sec-title">In-Demand <em>Skills</em></h2>
+    <div class="sk-list" id="skills"></div>
+  </div>
+</section>
+
+<!-- ROLES + COMPANIES -->
+<section class="sec">
+  <div class="wrap">
+    <div class="cols-2">
+      <div class="panel fade">
+        <div class="panel-head"><span class="panel-dot" style="background:var(--cyan)"></span>Top Job Roles</div>
+        <div id="roles"></div>
+      </div>
+      <div class="panel fade">
+        <div class="panel-head"><span class="panel-dot" style="background:var(--purple)"></span>Most Active Hiring</div>
+        <div id="companies"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SALARY -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-tag">Compensation</div>
+    <h2 class="sec-title">Salary Ranges <em>by Role</em></h2>
+    <div class="sal-table fade" id="salTable">
+      <div class="sal-head">
+        <div>Role</div>
+        <div>Range</div>
+        <div>Median</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="wrap">
+    <div class="cta-pill">EARLY ACCESS</div>
+    <h2 class="fade">Get <span class="grad">Web3 Hiring</span> Alerts</h2>
+    <p class="fade">Weekly intelligence drops on emerging roles, salary benchmarks, and hiring velocity across 500+ Web3 companies.</p>
+    <a href="https://forms.gle/UkJQhmcLskUTMNAH9" target="_blank" rel="noopener noreferrer" class="cta-btn fade">
+      Join the Waitlist
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+    </a>
+    <p class="cta-note fade">Free &middot; No spam &middot; Unsubscribe anytime</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Web3Pulse &copy; 2026 &middot; All data is illustrative / mock &middot; Built for the decentralized future</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ═══ THEME TOGGLE ═══ */
+  var html = document.documentElement;
+  var track = document.getElementById("themeToggle");
+  var saved = localStorage.getItem("w3p-theme");
+  if(saved) html.setAttribute("data-theme", saved);
+
+  function flip(){
+    var next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    html.setAttribute("data-theme", next);
+    track.setAttribute("aria-checked", String(next === "light"));
+    localStorage.setItem("w3p-theme", next);
+  }
+  track.addEventListener("click", flip);
+  track.addEventListener("keydown", function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}});
+
+  /* ═══ COUNT-UP ═══ */
+  function countUp(el){
+    var target = +el.dataset.to;
+    var pre = el.dataset.pre || "";
+    var suf = el.dataset.suf || "";
+    var dur = 1700;
+    var t0 = performance.now();
+    (function step(now){
+      var p = Math.min((now - t0) / dur, 1);
+      var ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = pre + Math.round(target * ease).toLocaleString() + suf;
+      if(p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* ═══ INTERSECTION OBSERVER ═══ */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      en.target.classList.add("vis");
+      /* count-up for kpi numbers */
+      if(en.target.dataset.to) countUp(en.target);
+      /* animate bars inside chart */
+      en.target.querySelectorAll(".bar[data-h]").forEach(function(b,i){
+        setTimeout(function(){b.style.height=b.dataset.h},i*30);
+      });
+      /* skill bars */
+      en.target.querySelectorAll(".sk-fill[data-w]").forEach(function(b,i){
+        setTimeout(function(){b.style.width=b.dataset.w},i*60);
+      });
+      /* salary bars */
+      en.target.querySelectorAll(".sal-fill[data-l]").forEach(function(b,i){
+        setTimeout(function(){b.style.left=b.dataset.l;b.style.width=b.dataset.sw},i*60);
+      });
+      io.unobserve(en.target);
+    });
+  },{threshold:0.12,rootMargin:"0px 0px -30px 0px"});
+
+  document.querySelectorAll(".fade").forEach(function(el){io.observe(el)});
+  document.querySelectorAll("[data-to]").forEach(function(el){io.observe(el)});
+
+  /* ═══ BAR CHART ═══ */
+  var months = [
+    {m:"Mar",a:189,b:128},{m:"Apr",a:214,b:148},{m:"May",a:198,b:140},
+    {m:"Jun",a:231,b:158},{m:"Jul",a:256,b:175},{m:"Aug",a:243,b:168},
+    {m:"Sep",a:278,b:192},{m:"Oct",a:312,b:216},{m:"Nov",a:298,b:205},
+    {m:"Dec",a:267,b:184},{m:"Jan",a:334,b:232},{m:"Feb",a:347,b:240}
+  ];
+  var maxA = Math.max.apply(null,months.map(function(d){return d.a}));
+  var barsEl = document.getElementById("bars");
+  months.forEach(function(d){
+    var g = document.createElement("div");g.className="bar-g";
+    var cols = document.createElement("div");cols.className="bar-cols";
+
+    var b1 = document.createElement("div");
+    b1.className="bar bar-a";b1.style.height="0";
+    b1.dataset.h = (d.a/maxA*100)+"%";
+    var t1 = document.createElement("div");t1.className="bar-tip";t1.textContent=d.a+" new";
+    b1.appendChild(t1);
+
+    var b2 = document.createElement("div");
+    b2.className="bar bar-b";b2.style.height="0";
+    b2.dataset.h = (d.b/maxA*100)+"%";
+    var t2 = document.createElement("div");t2.className="bar-tip";t2.textContent=d.b+" filled";
+    b2.appendChild(t2);
+
+    cols.appendChild(b1);cols.appendChild(b2);
+
+    var lbl = document.createElement("div");lbl.className="bar-mo";lbl.textContent=d.m;
+    g.appendChild(cols);g.appendChild(lbl);
+    barsEl.appendChild(g);
+  });
+  /* observe chart container to trigger bar animation */
+  io.observe(document.querySelector(".chart-box"));
+
+  /* ═══ SECTORS ═══ */
+  var secs = [
+    {n:"DeFi",i:"\uD83D\uDCB0",c:812,p:25},
+    {n:"DePIN",i:"\uD83D\uDCE1",c:524,p:16},
+    {n:"L1 / L2 Chains",i:"\u26D3\uFE0F",c:467,p:14},
+    {n:"Security & Audit",i:"\uD83D\uDEE1\uFE0F",c:398,p:12},
+    {n:"AI \u00D7 Web3",i:"\uD83E\uDD16",c:356,p:11},
+    {n:"NFT & Gaming",i:"\uD83C\uDFAE",c:289,p:9},
+    {n:"Wallets & Identity",i:"\uD83D\uDD10",c:234,p:7},
+    {n:"DAOs & Governance",i:"\uD83C\uDFDB\uFE0F",c:167,p:5}
+  ];
+  var secEl = document.getElementById("sectors");
+  secs.forEach(function(s){
+    var d = document.createElement("div");d.className="s-card fade";
+    d.innerHTML='<span class="s-icon">'+s.i+'</span><div class="s-name">'+s.n+'</div><div class="s-val">'+s.c+'</div><div class="s-pct">'+s.p+'% of roles</div><div class="s-track"><div class="s-fill" style="width:'+s.p*4+'%"></div></div>';
+    secEl.appendChild(d);io.observe(d);
+  });
+
+  /* ═══ SKILLS ═══ */
+  var sks = [
+    {n:"Solidity",d:"1,840 roles",p:92,t:"Hot",c:"hot",cl:"var(--red)"},
+    {n:"Rust",d:"1,320 roles",p:84,t:"Hot",c:"hot",cl:"var(--red)"},
+    {n:"TypeScript",d:"1,560 roles",p:88,t:"Stable",c:"stable",cl:"var(--amber)"},
+    {n:"ZK Proofs",d:"680 roles",p:72,t:"Rising",c:"rising",cl:"var(--green)"},
+    {n:"Go",d:"920 roles",p:68,t:"Stable",c:"stable",cl:"var(--amber)"},
+    {n:"Move",d:"410 roles",p:58,t:"Rising",c:"rising",cl:"var(--green)"},
+    {n:"Python (ML/AI)",d:"740 roles",p:64,t:"Rising",c:"rising",cl:"var(--green)"},
+    {n:"Cairo",d:"290 roles",p:45,t:"Rising",c:"rising",cl:"var(--green)"},
+    {n:"Circom / Noir",d:"220 roles",p:38,t:"Rising",c:"rising",cl:"var(--green)"},
+    {n:"Haskell / Plutus",d:"120 roles",p:22,t:"Cooling",c:"cooling",cl:"var(--text-2)"}
+  ];
+  var skEl = document.getElementById("skills");
+  sks.forEach(function(s,i){
+    var row = document.createElement("div");row.className="sk fade";
+    row.innerHTML='<div class="sk-rank">'+(i+1)+'</div><div class="sk-name">'+s.n+'</div><div class="sk-demand">'+s.d+'</div><div class="sk-track"><div class="sk-fill" data-w="'+s.p+'%" style="background:linear-gradient(90deg,'+s.cl+',transparent)"></div></div><div class="sk-tag '+s.c+'">'+s.t+'</div>';
+    skEl.appendChild(row);io.observe(row);
+  });
+
+  /* ═══ TOP ROLES ═══ */
+  var roles = [
+    {n:"Smart Contract Engineer",m:"Solidity \u00B7 Rust",v:487},
+    {n:"Protocol Engineer",m:"L1/L2 \u00B7 Consensus",v:342},
+    {n:"Full-Stack DApp Developer",m:"React \u00B7 Ethers.js",v:296},
+    {n:"Security Auditor",m:"Formal Verification",v:245},
+    {n:"ZK Engineer",m:"Circom \u00B7 Halo2",v:198},
+    {n:"DevRel / Developer Advocate",m:"Docs \u00B7 Community",v:176},
+    {n:"Blockchain Data Analyst",m:"Dune \u00B7 Python",v:154},
+    {n:"Tokenomics Designer",m:"Game Theory \u00B7 Modeling",v:128}
+  ];
+  var rolesEl = document.getElementById("roles");
+  roles.forEach(function(r,i){
+    var el = document.createElement("div");el.className="r-item";
+    el.innerHTML='<span class="r-num">'+(i<9?"0":"")+(i+1)+'</span><div class="r-info"><div class="r-name">'+r.n+'</div><div class="r-meta">'+r.m+'</div></div><span class="r-val">'+r.v+'</span>';
+    rolesEl.appendChild(el);
+  });
+
+  /* ═══ COMPANIES ═══ */
+  var cos = [
+    {n:"Paradigm Labs",t:"Investment & Research",v:87,bg:"#00e5ff"},
+    {n:"Polygon",t:"L2 Scaling",v:74,bg:"#b388ff"},
+    {n:"Chainlink",t:"Oracle Network",v:68,bg:"#69f0ae"},
+    {n:"Uniswap Labs",t:"DEX Protocol",v:52,bg:"#ffd740"},
+    {n:"Alchemy",t:"Developer Platform",v:48,bg:"#ff5252"},
+    {n:"Arbitrum",t:"L2 Rollup",v:45,bg:"#00b8d4"},
+    {n:"OpenZeppelin",t:"Security & Auditing",v:38,bg:"#9c64ff"},
+    {n:"The Graph",t:"Indexing Protocol",v:34,bg:"#69f0ae"}
+  ];
+  var cosEl = document.getElementById("companies");
+  cos.forEach(function(c){
+    var el = document.createElement("div");el.className="c-item";
+    el.innerHTML='<div class="c-logo" style="background:'+c.bg+'">'+c.n.charAt(0)+'</div><div class="c-info"><div class="c-name">'+c.n+'</div><div class="c-type">'+c.t+'</div></div><span class="c-count">'+c.v+' roles</span>';
+    cosEl.appendChild(el);
+  });
+
+  /* ═══ SALARY TABLE ═══ */
+  var sals = [
+    {r:"ZK Engineer",lo:150,hi:280,md:205},
+    {r:"Protocol Engineer",lo:140,hi:240,md:185},
+    {r:"Security Auditor",lo:130,hi:250,md:180},
+    {r:"Smart Contract Engineer",lo:120,hi:220,md:165},
+    {r:"Tokenomics Designer",lo:110,hi:200,md:155},
+    {r:"Full-Stack DApp Dev",lo:100,hi:185,md:142},
+    {r:"Blockchain Data Analyst",lo:90,hi:170,md:125},
+    {r:"DevRel / Advocate",lo:80,hi:160,md:115}
+  ];
+  var gMin=60,gMax=300,gR=gMax-gMin;
+  var salEl = document.getElementById("salTable");
+  sals.forEach(function(s){
+    var left=((s.lo-gMin)/gR*100);
+    var w=((s.hi-s.lo)/gR*100);
+    var row = document.createElement("div");row.className="sal-row";
+    row.innerHTML='<div class="sal-role">'+s.r+'</div><div class="sal-bar-wrap"><div class="sal-track"><div class="sal-fill" data-l="'+left+'%" data-sw="'+w+'%" style="left:0;width:0"></div></div><div class="sal-labels"><span>$'+s.lo+'k</span><span>$'+s.hi+'k</span></div></div><div class="sal-med">$'+s.md+'k</div>';
+    salEl.appendChild(row);
+  });
+  io.observe(document.querySelector(".sal-table"));
+})();
+</script>
+</body>
+</html>
